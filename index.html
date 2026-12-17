@@ -42,7 +42,7 @@ header p{margin:8px 0 0;color:#cfd8ff;max-width:60ch}
 .item{border-bottom:1px solid var(--line)}
 .rw{display:flex;align-items:center;gap:12px;min-height:68px}
 .main{flex:1;display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 0;border:0;background:none;text-align:start;cursor:pointer}
-.bd{width:42px;height:42px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;background:var(--c)}
+.bd{width:44px;height:44px;border:0;cursor:pointer;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;background:var(--c)}
 .tx{flex:1 1 0;display:grid}
 .tx b{font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx small{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -58,7 +58,8 @@ header p{margin:8px 0 0;color:#cfd8ff;max-width:60ch}
 .det .ab{display:flex;gap:8px;flex-wrap:wrap}
 .det .ab button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 18px;font-size:15px}
 .det .ab .del{color:var(--bad)}
-@media(max-width:480px){.det{padding-right:0}.num{font-size:16px}.bd{width:38px;height:38px}}
+@media(max-width:480px){.det{padding-right:0}.num{font-size:16px}}
+.bd[aria-expanded=true]{outline:3px solid var(--c);outline-offset:2px}
 .empty{grid-column:1/-1;text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:22px}
 .empty .ghost{width:min(320px,80%);aspect-ratio:1.62;margin:0 auto 18px;border-radius:18px;background:linear-gradient(135deg,var(--blue),#0f2a9e);position:relative;transform:rotate(-4deg)}
 .empty .ghost::before{content:"";position:absolute;width:44px;height:34px;top:22%;inset-inline-start:10%;border-radius:7px;background:linear-gradient(135deg,#f6d77a,#c99b2e)}
@@ -241,8 +242,8 @@ function render(){
       const tel=telOf(i.phone);
       return `<div class="item" style="--c:${c.c}">
         <div class="rw">
+          <button class="bd" type="button" data-act="more" data-id="${id}" aria-expanded="${isOpen}" aria-label="פרטים על ${esc(i.name)}">${esc(String(i.name).trim().charAt(0))}</button>
           <button class="main" type="button" data-act="copy" data-id="${id}" aria-label="העתקת המספר של ${esc(i.name)}">
-            <span class="bd" aria-hidden="true">${esc(String(i.name).trim().charAt(0))}</span>
             <span class="tx"><b>${esc(i.name)}</b><small>${esc(i.who||'כל המשפחה')} · ${c.name}${exp}</small></span>
             ${i.num?`<span class="num"><span>${groups(i.num).map(g=>`<i>${esc(g)}</i>`).join(' ')}</span>${COPY}</span>`:''}
           </button>
