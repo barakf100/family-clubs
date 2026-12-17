@@ -326,7 +326,10 @@ if(!firebaseConfig?.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){
   };
   $('outBtn').onclick=()=>signOut(auth);
 
+  // If Firebase Auth never answers (e.g. Authentication not set up yet), don't stay on "טוען…".
+  const authWait=setTimeout(()=>show('gate','כניסה למשפחה','הכניסה לוקחת יותר זמן מהרגיל. נסו ללחוץ על הכפתור.','כניסה עם Google'),6000);
   onAuthStateChanged(auth,user=>{
+    clearTimeout(authWait);
     unsub?.();unsub=null;items=[];
     $('who').hidden=!user;$('outBtn').hidden=!user;
     if(!user){show('gate','כניסה למשפחה','הכרטיסים שמורים רק לבני המשפחה. נכנסים עם חשבון Google.','כניסה עם Google');return}
