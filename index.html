@@ -306,11 +306,22 @@ if(!firebaseConfig?.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){
   auth=getAuth(fb);db=getFirestore(fb);
   const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
 
+  // Setup problems get a lasting message on the sign-in screen, not a toast that vanishes.
+  const signInError=e=>{
+    console.error('Sign-in failed:',e.code,e);
+    const msg={
+      'auth/configuration-not-found':'הכניסה עם Google עוד לא הופעלה ב־Firebase (Authentication > Sign-in method > Google > Enable).',
+      'auth/operation-not-allowed':'הכניסה עם Google עוד לא הופעלה ב־Firebase (Authentication > Sign-in method > Google > Enable).',
+      'auth/unauthorized-domain':`הכתובת ${location.hostname} לא מאושרת ב־Firebase (Authentication > Settings > Authorized domains).`,
+      'auth/network-request-failed':'אין חיבור לרשת. בדקו את האינטרנט ונסו שוב.'
+    }[e.code]||`הכניסה נכשלה (${e.code||'שגיאה לא ידועה'}). נסו שוב.`;
+    $('gText').textContent=msg;
+  };
   $('gBtn').onclick=async()=>{
     try{await signInWithPopup(auth,provider)}
     catch(e){
-      if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')signInWithRedirect(auth,provider);
-      else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('הכניסה נכשלה, נסו שוב');
+      if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')signInWithRedirect(auth,provider).catch(signInError);
+      else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')signInError(e);
     }
   };
   $('outBtn').onclick=()=>signOut(auth);
